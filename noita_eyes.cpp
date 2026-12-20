@@ -46,15 +46,26 @@ public:
 	}
 };
 
+static int powi(int base, unsigned int exp) {
+	int result = 1;
+	while (exp > 0) {
+		if (exp & 1)
+			result *= base;
+		base *= base;
+		exp >>= 1;
+	}
+	return result;
+}
+
 // The cipher state: a deck of cards that is rearranged after every symbol.
 class Deck {
 private:
 	vector<int> cards;
 
 	void shuffle() {
-		const uint64_t multiplier = 16807;
-		const uint64_t modulus = 2147483647;
-		uint64_t state = 234899046;
+		const uint64_t multiplier = powi(7, 5);
+		const uint64_t modulus = 0x7FFFFFFF;
+		uint64_t state = 0b1110000000000100011001100110;
 
 		for (int i = DECK_SIZE - 1; i > 0; i--) {
 			state = (multiplier * state) % modulus;
@@ -67,9 +78,9 @@ private:
 		const int half = DECK_SIZE / 2;
 		vector<int> next(DECK_SIZE);
 		for (int i = 0; i <= half; i++) {
-			next[i * 2] = cards[half + i];
+			next[2 * i] = cards[half + i];
 			if (i < half)
-				next[i * 2 + 1] = cards[i];
+				next[2 * i + 1] = cards[i];
 		}
 		cards.swap(next);
 	}
@@ -402,8 +413,8 @@ private:
 
 	static void printUsage(const char* program) {
 		fprintf(stderr, "Usage:\n");
-		fprintf(stderr, "\t%s -encode\n", program);
-		fprintf(stderr, "\t%s -decode <filename.txt>\n", program);
+		fprintf(stderr, "\t%s -encode <output.txt>\n", program);
+		fprintf(stderr, "\t%s -decode <input.txt>\n", program);
 	}
 
 	static string readLine() {
